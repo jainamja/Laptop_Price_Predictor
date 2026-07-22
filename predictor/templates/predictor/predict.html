@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white text-center py-4 rounded-top" style="background: linear-gradient(45deg, #0d6efd, #0dcaf0);">
+                    <h2 class="h3 mb-0 fw-bold">Predict Laptop Price</h2>
+                    <p class="mb-0 text-white-50 mt-1">Enter specifications to get an AI-powered estimate</p>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form id="predict-form" method="POST" action="{% url 'predict' %}">
+                        {% csrf_token %}
+                        
+                        <h4 class="mb-4 text-primary border-bottom pb-2">General Info</h4>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Brand <span class="text-danger">*</span></label>
+                                <select name="brand" class="form-select" required>
+                                    <option value="">Select Brand</option>
+                                    <option value="Dell">Dell</option>
+                                    <option value="HP">HP</option>
+                                    <option value="Lenovo">Lenovo</option>
+                                    <option value="Asus">Asus</option>
+                                    <option value="Acer">Acer</option>
+                                    <option value="Apple">Apple</option>
+                                    <option value="MSI">MSI</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Operating System <span class="text-danger">*</span></label>
+                                <select name="operating_system" class="form-select" required>
+                                    <option value="Windows 11 Home">Windows 11 Home</option>
+                                    <option value="Windows 11 Pro">Windows 11 Pro</option>
+                                    <option value="macOS">macOS</option>
+                                    <option value="DOS">DOS</option>
+                                    <option value="Ubuntu">Ubuntu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <h4 class="mb-4 text-primary border-bottom pb-2">Processor (CPU)</h4>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Processor Brand <span class="text-danger">*</span></label>
+                                <select name="processor_brand" class="form-select" required>
+                                    <option value="Intel">Intel</option>
+                                    <option value="AMD">AMD</option>
+                                    <option value="Apple">Apple</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Processor Name <span class="text-danger">*</span></label>
+                                <input type="text" name="processor_name" class="form-control" placeholder="e.g., Core i7, Ryzen 5, M2" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Generation</label>
+                                <input type="number" name="processor_generation" class="form-control" placeholder="e.g., 12, 13 (0 if N/A)">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Speed (GHz)</label>
+                                <input type="number" step="0.1" name="processor_speed" class="form-control" placeholder="e.g., 2.4">
+                            </div>
+                        </div>
+
+                        <h4 class="mb-4 text-primary border-bottom pb-2">Memory & Storage</h4>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">RAM (GB) <span class="text-danger">*</span></label>
+                                <select name="ram" class="form-select" required>
+                                    <option value="4">4 GB</option>
+                                    <option value="8" selected>8 GB</option>
+                                    <option value="16">16 GB</option>
+                                    <option value="32">32 GB</option>
+                                    <option value="64">64 GB</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">RAM Type</label>
+                                <select name="ram_type" class="form-select">
+                                    <option value="DDR4">DDR4</option>
+                                    <option value="DDR5">DDR5</option>
+                                    <option value="LPDDR4X">LPDDR4X</option>
+                                    <option value="LPDDR5">LPDDR5</option>
+                                    <option value="Unified">Unified (Apple)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Storage Capacity (GB) <span class="text-danger">*</span></label>
+                                <select name="storage_capacity" class="form-select" required>
+                                    <option value="256">256 GB</option>
+                                    <option value="512" selected>512 GB</option>
+                                    <option value="1024">1 TB</option>
+                                    <option value="2048">2 TB</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Storage Type</label>
+                                <select name="storage_type" class="form-select">
+                                    <option value="SSD">SSD</option>
+                                    <option value="HDD">HDD</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <h4 class="mb-4 text-primary border-bottom pb-2">Graphics & Display</h4>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">GPU <span class="text-danger">*</span></label>
+                                <select name="gpu" class="form-select" required>
+                                    <option value="Intel">Intel (Integrated)</option>
+                                    <option value="NVIDIA">NVIDIA</option>
+                                    <option value="AMD">AMD</option>
+                                    <option value="Apple">Apple</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Display Size (Inches)</label>
+                                <input type="number" step="0.1" name="display_size" class="form-control" placeholder="e.g., 15.6" value="15.6">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Refresh Rate (Hz)</label>
+                                <select name="refresh_rate" class="form-select">
+                                    <option value="60">60 Hz</option>
+                                    <option value="90">90 Hz</option>
+                                    <option value="120">120 Hz</option>
+                                    <option value="144">144 Hz</option>
+                                    <option value="165">165 Hz</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">IPS Display</label>
+                                <select name="ips_display" class="form-select">
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Touchscreen</label>
+                                <select name="touchscreen" class="form-select">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg py-3 fw-bold fs-5">
+                                <i class="bi bi-cpu me-2"></i> Predict Price
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Spinner Overlay -->
+<div id="loading-overlay">
+    <div class="spinner-border text-primary mb-3" style="width: 4rem; height: 4rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h3 class="fw-bold">Analyzing Specifications...</h3>
+    <p class="text-light">Running AI models to determine price</p>
+</div>
+{% endblock %}

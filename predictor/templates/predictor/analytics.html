@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold gradient-text">Dataset Analytics</h2>
+        <p class="lead text-muted">Insights derived from thousands of laptop configurations</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Chart 1: Brand Distribution -->
+        <div class="col-lg-6">
+            <div class="card glass-card h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 pb-0 text-center">
+                    <h5 class="fw-bold">Brand Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="brandChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 2: Average Price by Brand -->
+        <div class="col-lg-6">
+            <div class="card glass-card h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 pb-0 text-center">
+                    <h5 class="fw-bold">Average Price by Brand (₹)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="priceBrandChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 3: RAM vs Price -->
+        <div class="col-12">
+            <div class="card glass-card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 pb-0 text-center">
+                    <h5 class="fw-bold">Impact of RAM on Average Price (₹)</h5>
+                </div>
+                <div class="card-body" style="height: 400px;">
+                    <canvas id="ramPriceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Shared styling
+    const textColor = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#e0e0e0' : '#212529';
+    const gridColor = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+
+    Chart.defaults.color = textColor;
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // Data from Django Context
+    const brands = {{ brands|safe }};
+    const brandCounts = {{ brand_counts|safe }};
+    const avgPrices = {{ avg_prices|safe }};
+    const rams = {{ rams|safe }};
+    const ramPrices = {{ ram_prices|safe }};
+
+    // 1. Brand Distribution (Doughnut)
+    const ctxBrand = document.getElementById('brandChart').getContext('2d');
+    new Chart(ctxBrand, {
+        type: 'doughnut',
+        data: {
+            labels: brands,
+            datasets: [{
+                data: brandCounts,
+                backgroundColor: [
+                    'rgba(13, 110, 253, 0.8)',
+                    'rgba(102, 16, 242, 0.8)',
+                    'rgba(214, 51, 132, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                    'rgba(253, 126, 20, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(25, 135, 84, 0.8)'
+                ],
+                borderWidth: 1,
+                borderColor: document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#212529' : '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+    });
+
+    // 2. Avg Price by Brand (Bar)
+    const ctxPriceBrand = document.getElementById('priceBrandChart').getContext('2d');
+    new Chart(ctxPriceBrand, {
+        type: 'bar',
+        data: {
+            labels: brands,
+            datasets: [{
+                label: 'Average Price (₹)',
+                data: avgPrices,
+                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { grid: { color: gridColor } },
+                x: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // 3. RAM vs Price (Line)
+    const ctxRamPrice = document.getElementById('ramPriceChart').getContext('2d');
+    
+    // Sort RAM array for the line chart properly
+    let ramData = [];
+    for (let i = 0; i < rams.length; i++) {
+        ramData.push({x: rams[i] + 'GB', y: ramPrices[i]});
+    }
+    // Sort by RAM size
+    ramData.sort((a, b) => parseInt(a.x) - parseInt(b.x));
+    
+    new Chart(ctxRamPrice, {
+        type: 'line',
+        data: {
+            labels: ramData.map(d => d.x),
+            datasets: [{
+                label: 'Average Price (₹)',
+                data: ramData.map(d => d.y),
+                borderColor: '#0dcaf0',
+                backgroundColor: 'rgba(13, 202, 240, 0.2)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#0dcaf0',
+                pointRadius: 5,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { grid: { color: gridColor }, beginAtZero: true },
+                x: { grid: { color: gridColor } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+});
+</script>
+{% endblock %}

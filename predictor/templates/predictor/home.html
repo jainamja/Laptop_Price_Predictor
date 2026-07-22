@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-section text-center">
+    <div class="container position-relative z-1">
+        <h1 class="display-3 fw-bold mb-4">Discover the True Value of Your Next Laptop</h1>
+        <p class="lead mb-5 fs-4">Our AI-powered engine uses advanced Machine Learning algorithms to predict laptop prices with high accuracy based on specifications.</p>
+        
+        <div class="d-flex justify-content-center gap-3">
+            <a href="/predict/" class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-semibold shadow-lg">
+                <i class="bi bi-magic me-2"></i> Predict Price Now
+            </a>
+            <a href="/analytics/" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill fw-semibold">
+                <i class="bi bi-graph-up me-2"></i> View Analytics
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mt-2">
+            <!-- Stat Card 1 -->
+            <div class="col-md-4">
+                <div class="card glass-card h-100 stat-card p-4 text-center">
+                    <div class="display-4 text-primary mb-3">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                    <h3 class="h4 fw-bold">Intelligent Engine</h3>
+                    <p class="text-muted">Trained on thousands of real-world laptop specifications using advanced regression models like Random Forest and XGBoost.</p>
+                </div>
+            </div>
+            
+            <!-- Stat Card 2 -->
+            <div class="col-md-4">
+                <div class="card glass-card h-100 stat-card p-4 text-center">
+                    <div class="display-4 text-primary mb-3">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                    <h3 class="h4 fw-bold">High Accuracy</h3>
+                    <p class="text-muted">Our model evaluates over 15 parameters including processor, RAM, storage, and GPU to give you the most accurate price estimate.</p>
+                </div>
+            </div>
+            
+            <!-- Stat Card 3 -->
+            <div class="col-md-4">
+                <div class="card glass-card h-100 stat-card p-4 text-center">
+                    <div class="display-4 text-primary mb-3">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h3 class="h4 fw-bold">Real-time Predictions</h3>
+                    <p class="text-muted">Get instant price estimations. Save your history to compare different configurations and make the best buying decision.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-dark bg-opacity-10 border-top border-secondary">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold"><span class="gradient-text">Machine Learning Workflow</span></h2>
+        
+        <div class="row text-center position-relative">
+            <!-- Line connecting steps (desktop only) -->
+            <div class="d-none d-md-block position-absolute top-50 start-0 w-100" style="border-top: 2px dashed rgba(13, 110, 253, 0.5); z-index: -1;"></div>
+            
+            <div class="col-12 col-md-3 mb-4 mb-md-0">
+                <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center text-white mb-3 shadow" style="width: 80px; height: 80px; font-size: 2rem;">
+                    1
+                </div>
+                <h5 class="fw-bold">Data Collection</h5>
+                <p class="small text-muted">Gathering comprehensive specs.</p>
+            </div>
+            
+            <div class="col-12 col-md-3 mb-4 mb-md-0">
+                <div class="bg-info rounded-circle d-inline-flex align-items-center justify-content-center text-white mb-3 shadow" style="width: 80px; height: 80px; font-size: 2rem;">
+                    2
+                </div>
+                <h5 class="fw-bold">Preprocessing</h5>
+                <p class="small text-muted">Cleaning and encoding features.</p>
+            </div>
+            
+            <div class="col-12 col-md-3 mb-4 mb-md-0">
+                <div class="bg-warning rounded-circle d-inline-flex align-items-center justify-content-center text-white mb-3 shadow" style="width: 80px; height: 80px; font-size: 2rem;">
+                    3
+                </div>
+                <h5 class="fw-bold">Model Training</h5>
+                <p class="small text-muted">Training regression models.</p>
+            </div>
+            
+            <div class="col-12 col-md-3">
+                <div class="bg-success rounded-circle d-inline-flex align-items-center justify-content-center text-white mb-3 shadow" style="width: 80px; height: 80px; font-size: 2rem;">
+                    4
+                </div>
+                <h5 class="fw-bold">Prediction</h5>
+                <p class="small text-muted">Real-time price estimation.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

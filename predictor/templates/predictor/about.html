@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold">About <span class="gradient-text">Laptop Price Predictor</span></h1>
+                <p class="lead text-muted">A production-quality machine learning web application.</p>
+            </div>
+            
+            <div class="card glass-card border-0 shadow-lg mb-5">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <h3 class="fw-bold mb-3 border-bottom pb-2 text-primary">Problem Statement</h3>
+                    <p class="mb-4 text-light-emphasis">
+                        With hundreds of laptop models released every year, pricing has become highly fragmented. 
+                        Consumers often struggle to determine if a laptop is fairly priced based on its specifications. 
+                        This project solves this by using Machine Learning to predict the optimal price of a laptop based on 15+ hardware and software features.
+                    </p>
+
+                    <h3 class="fw-bold mb-3 border-bottom pb-2 text-primary mt-5">Dataset & Pipeline</h3>
+                    <p class="mb-3 text-light-emphasis">
+                        The model was trained on a dataset containing thousands of real-world laptop configurations. The machine learning pipeline includes:
+                    </p>
+                    <ul class="list-group list-group-flush mb-4 bg-transparent text-light-emphasis">
+                        <li class="list-group-item bg-transparent text-light-emphasis"><i class="bi bi-gear-fill text-primary me-2"></i> <strong>Data Cleaning:</strong> Handled missing values using median/mode imputation.</li>
+                        <li class="list-group-item bg-transparent text-light-emphasis"><i class="bi bi-gear-fill text-primary me-2"></i> <strong>Feature Engineering:</strong> Parsed processor generation, storage types, and display features.</li>
+                        <li class="list-group-item bg-transparent text-light-emphasis"><i class="bi bi-gear-fill text-primary me-2"></i> <strong>Encoding:</strong> Applied OneHotEncoding for categorical variables (Brand, GPU, OS, etc.).</li>
+                        <li class="list-group-item bg-transparent text-light-emphasis"><i class="bi bi-gear-fill text-primary me-2"></i> <strong>Scaling:</strong> Used StandardScaler for numerical continuous variables.</li>
+                    </ul>
+
+                    <h3 class="fw-bold mb-3 border-bottom pb-2 text-primary mt-5">Algorithms Evaluated</h3>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded border-secondary border-opacity-25 h-100 bg-dark bg-opacity-10">
+                                <h5 class="fw-bold">Linear Regression</h5>
+                                <p class="small text-muted mb-0">Baseline model establishing the linear relationships between specs (like RAM) and price.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded border-secondary border-opacity-25 h-100 bg-dark bg-opacity-10">
+                                <h5 class="fw-bold">Random Forest</h5>
+                                <p class="small text-muted mb-0">Ensemble learning method that operates by constructing a multitude of decision trees.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded border-secondary border-opacity-25 h-100 bg-dark bg-opacity-10">
+                                <h5 class="fw-bold">Gradient Boosting</h5>
+                                <p class="small text-muted mb-0">Builds models sequentially to minimize errors of previous models.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded border-secondary border-opacity-25 h-100 bg-dark bg-opacity-10 text-primary">
+                                <h5 class="fw-bold"><i class="bi bi-trophy-fill text-warning me-2"></i>Best Model</h5>
+                                <p class="small mb-0">The system automatically evaluated all models using R², MAE, and RMSE metrics, saving the highest performing model (Linear Regression / XGBoost) for real-time predictions.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="fw-bold mb-3 border-bottom pb-2 text-primary mt-5">Technology Stack</h3>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="badge bg-secondary px-3 py-2 fs-6">Python 3</span>
+                        <span class="badge bg-success px-3 py-2 fs-6">Django 5</span>
+                        <span class="badge bg-primary px-3 py-2 fs-6">Pandas & NumPy</span>
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6">Scikit-Learn</span>
+                        <span class="badge bg-info text-dark px-3 py-2 fs-6">Bootstrap 5</span>
+                        <span class="badge bg-danger px-3 py-2 fs-6">Chart.js</span>
+                        <span class="badge bg-dark border px-3 py-2 fs-6">SQLite3</span>
+                    </div>
+
+                    <h3 class="fw-bold mb-3 border-bottom pb-2 text-primary mt-5">Future Improvements</h3>
+                    <ul class="list-unstyled text-light-emphasis">
+                        <li class="mb-2"><i class="bi bi-arrow-right-short text-primary"></i> Integration with live e-commerce APIs for real-time market tracking.</li>
+                        <li class="mb-2"><i class="bi bi-arrow-right-short text-primary"></i> Adding Natural Language Processing (NLP) to parse unstructured laptop descriptions.</li>
+                        <li class="mb-2"><i class="bi bi-arrow-right-short text-primary"></i> Implementing a recommendation engine for "Best Laptops Under a Budget".</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
