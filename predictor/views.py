@@ -100,11 +100,43 @@ def predict(request):
             if gpu in ['NVIDIA', 'Apple']: reasons.append("Dedicated/Premium GPU increases price.")
             if brand in ['Apple', 'Alienware']: reasons.append("Premium brand markup applies.")
             
+            # Similar Laptops Logic
+            similar_laptops = []
+            try:
+                data_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dataset', 'laptops.csv')
+                if os.path.exists(data_path):
+                    df = pd.read_csv(data_path)
+                    
+                    # Filter by same brand or fallback to all
+                    df_filtered = df[df['Brand'] == brand]
+                    if len(df_filtered) < 3:
+                        df_filtered = df # Not enough of same brand, use all
+                        
+                    # Calculate price difference
+                    df_filtered = df_filtered.copy()
+                    df_filtered['Price_Diff'] = abs(df_filtered['Price'] - predicted_price)
+                    
+                    # Get top 3 closest in price
+                    top_similar = df_filtered.sort_values('Price_Diff').head(3)
+                    
+                    for _, row in top_similar.iterrows():
+                        similar_laptops.append({
+                            'brand': row['Brand'],
+                            'model': row['Model'],
+                            'processor': f"{row['Processor Brand']} {row['Processor Name']}",
+                            'ram': row['RAM'],
+                            'storage': row['Storage Capacity'],
+                            'price': row['Price']
+                        })
+            except Exception as sim_err:
+                print(f"Error finding similar laptops: {sim_err}")
+
             context = {
                 'price': predicted_price,
                 'formatted_price': f"₹{int(predicted_price):,}",
                 'reasons': reasons,
-                'specs': history
+                'specs': history,
+                'similar_laptops': similar_laptops
             }
             
             return render(request, 'predictor/result.html', context)
