@@ -6,6 +6,7 @@ import pandas as pd
 import joblib
 import os
 import json
+from .digital_twin_logic import DigitalTwinSimulator
 
 # Pre-load the model pipeline at startup to improve performance
 MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'ml', 'model.pkl')
@@ -214,5 +215,19 @@ def api_predict(request):
                 return JsonResponse({'status': 'success', 'predicted_price': round(price, 2)})
             return JsonResponse({'status': 'error', 'message': 'Model not loaded'}, status=503)
         except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
+
+def digital_twin(request):
+    return render(request, 'predictor/digital_twin.html')
+
+def api_digital_twin_simulate(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            simulator = DigitalTwinSimulator(data)
+            results = simulator.generate_all()
+            return JsonResponse({'status': 'success', 'data': results})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
     return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)

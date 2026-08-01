@@ -1,0 +1,515 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        border-radius: 15px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+    }
+    .text-gradient {
+        background: linear-gradient(45deg, #00BFFF, #8A2BE2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .badge-excellent { background-color: rgba(40, 167, 69, 0.2); color: #28a745; border: 1px solid #28a745; }
+    .badge-good { background-color: rgba(23, 162, 184, 0.2); color: #17a2b8; border: 1px solid #17a2b8; }
+    .badge-average { background-color: rgba(255, 193, 7, 0.2); color: #ffc107; border: 1px solid #ffc107; }
+    .badge-poor { background-color: rgba(220, 53, 69, 0.2); color: #dc3545; border: 1px solid #dc3545; }
+    .chart-container { position: relative; height: 300px; width: 100%; }
+    .battery-circle {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border: 8px solid #4169E1;
+        margin: 0 auto;
+        box-shadow: 0 0 20px rgba(65, 105, 225, 0.4);
+    }
+    .battery-val { font-size: 2rem; font-weight: bold; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5 text-center">
+        <div class="col-12">
+            <h1 class="display-4 fw-bold text-gradient">Laptop Digital Twin</h1>
+            <p class="lead text-light">Simulate the future performance, health, and value of any laptop using Advanced AI.</p>
+        </div>
+    </div>
+
+    <!-- Input Form -->
+    <div class="row justify-content-center" id="input-section">
+        <div class="col-lg-10">
+            <div class="glass-card p-4 p-md-5">
+                <form id="digitalTwinForm">
+                    <h4 class="mb-4 text-light"><i class="bi bi-cpu text-primary me-2"></i>Hardware Specifications</h4>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Brand</label>
+                            <input type="text" class="form-control bg-dark text-light border-secondary" name="brand" required placeholder="e.g. Dell">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Model</label>
+                            <input type="text" class="form-control bg-dark text-light border-secondary" name="model" required placeholder="e.g. XPS 15">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Year of Release</label>
+                            <input type="number" class="form-control bg-dark text-light border-secondary" name="year_of_release" value="2023" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Processor (CPU)</label>
+                            <input type="text" class="form-control bg-dark text-light border-secondary" name="processor" required placeholder="e.g. Intel Core i7 13700H">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Graphics (GPU)</label>
+                            <input type="text" class="form-control bg-dark text-light border-secondary" name="gpu" required placeholder="e.g. NVIDIA RTX 4060">
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label class="form-label">RAM (GB)</label>
+                            <input type="number" class="form-control bg-dark text-light border-secondary" name="ram" required placeholder="16">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Storage Type</label>
+                            <select class="form-select bg-dark text-light border-secondary" name="storage_type" required>
+                                <option value="SSD">SSD (NVMe/SATA)</option>
+                                <option value="HDD">HDD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Storage (GB)</label>
+                            <input type="number" class="form-control bg-dark text-light border-secondary" name="storage_capacity" required placeholder="512">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Battery (Wh)</label>
+                            <input type="number" class="form-control bg-dark text-light border-secondary" name="battery_capacity" required placeholder="70" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <h4 class="mb-4 mt-5 text-light"><i class="bi bi-person-workspace text-primary me-2"></i>Usage Profile</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Primary Usage Type</label>
+                            <select class="form-select bg-dark text-light border-secondary" name="usage_type" required>
+                                <option value="Student">Student / General Use</option>
+                                <option value="Office Work">Office Work</option>
+                                <option value="Programming">Programming / Web Dev</option>
+                                <option value="AI/ML">AI / Machine Learning</option>
+                                <option value="Gaming">Gaming</option>
+                                <option value="Video Editing">Video Editing / Rendering</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Average Daily Usage (Hours)</label>
+                            <input type="number" class="form-control bg-dark text-light border-secondary" name="daily_hours" required placeholder="6" min="1" max="24" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill shadow-lg" id="generateBtn">
+                            <i class="bi bi-magic me-2"></i>Generate Digital Twin
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="row mt-5 d-none" id="loading-spinner">
+        <div class="col-12 text-center">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h4 class="text-light mt-3">Simulating 5-Year Lifecycle...</h4>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="row mt-4 d-none" id="dashboard-section">
+        
+        <!-- Header -->
+        <div class="col-12 mb-4">
+            <div class="glass-card p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="mb-0 text-light" id="dash-title">Dell XPS 15 (2023)</h3>
+                    <p class="text-muted mb-0">Digital Twin Active</p>
+                </div>
+                <div class="text-end">
+                    <h2 class="mb-0 text-gradient fw-bold" id="dash-score">91/100</h2>
+                    <p class="text-muted mb-0">Overall Health</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="col-md-8 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-light mb-3"><i class="bi bi-graph-down text-primary me-2"></i>Future Performance Degradation</h5>
+                <div class="chart-container">
+                    <canvas id="perfChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100 text-center">
+                <h5 class="text-light mb-4"><i class="bi bi-battery-half text-primary me-2"></i>Battery Health</h5>
+                <div class="battery-circle mb-3">
+                    <div class="battery-val" id="batt-curr">100%</div>
+                    <div class="text-muted small">Current Capacity</div>
+                </div>
+                <p class="mb-1 text-light">After 3 Years: <span class="fw-bold text-warning" id="batt-3yr">80%</span></p>
+                <p class="mb-0 text-light">Replace Year: <span class="fw-bold text-danger" id="batt-replace">2027</span></p>
+            </div>
+        </div>
+
+        <!-- Software & Gaming Row -->
+        <div class="col-md-6 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-light mb-3"><i class="bi bi-code-slash text-primary me-2"></i>AI & Software Compatibility</h5>
+                <div class="row g-2" id="compat-grid">
+                    <!-- Dynamic badges -->
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-light mb-3"><i class="bi bi-controller text-primary me-2"></i>Gaming Readiness (FPS Estimate)</h5>
+                <table class="table table-dark table-borderless table-sm">
+                    <thead>
+                        <tr class="text-muted">
+                            <th>Timeline</th>
+                            <th>Low</th>
+                            <th>Med</th>
+                            <th>High</th>
+                            <th>Ultra</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gaming-table">
+                        <!-- Dynamic -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-light mb-3"><i class="bi bi-hourglass-split text-primary me-2"></i>Productivity Lifespan</h5>
+                <ul class="list-group list-group-flush bg-transparent" id="lifespan-list">
+                    <!-- Dynamic -->
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-8 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-light mb-3"><i class="bi bi-cash-coin text-primary me-2"></i>Future Resale Value</h5>
+                <div class="chart-container">
+                    <canvas id="resaleChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upgrades & Carbon -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-light mb-3"><i class="bi bi-tools text-primary me-2"></i>Upgrade Recommendation</h5>
+                <div class="alert bg-dark border-secondary text-light">
+                    <p class="mb-1 text-muted small">Current Bottleneck</p>
+                    <h6 class="text-danger mb-3" id="upg-bottleneck">8 GB RAM</h6>
+                    
+                    <p class="mb-1 text-muted small">Recommendation</p>
+                    <h6 class="text-success mb-3" id="upg-rec">Upgrade to 16 GB</h6>
+                    
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="mb-0 text-muted small">Improvement</p>
+                            <span class="fw-bold" id="upg-imp">+34%</span>
+                        </div>
+                        <div class="text-end">
+                            <p class="mb-0 text-muted small">Est. Cost</p>
+                            <span class="fw-bold text-info" id="upg-cost">₹4,000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="text-light mb-3"><i class="bi bi-tree text-primary me-2"></i>Carbon Impact</h5>
+                <h2 class="text-light mb-0" id="carb-eff">A</h2>
+                <p class="text-muted mb-3">Efficiency Rating</p>
+                <p class="mb-1 text-light"><i class="bi bi-lightning text-warning me-2"></i><span id="carb-power">45W</span></p>
+                <p class="mb-3 text-light"><i class="bi bi-cloud text-info me-2"></i><span id="carb-co2">65 kg CO2/yr</span></p>
+                <p class="small text-muted mb-0" id="carb-tips"></p>
+            </div>
+        </div>
+
+        <!-- Buying Advice -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100 border-primary" style="border-width: 2px;">
+                <h5 class="text-light mb-3"><i class="bi bi-lightbulb text-primary me-2"></i>Smart Buying Advice</h5>
+                <h3 class="mb-3" id="adv-decision">✅ Buy Now</h3>
+                <p class="text-light" id="adv-reason">This laptop offers excellent performance.</p>
+                
+                <h6 class="text-light mt-4">Strengths</h6>
+                <ul class="text-success small" id="health-strengths"></ul>
+                
+                <h6 class="text-light mt-2">Weaknesses</h6>
+                <ul class="text-danger small" id="health-weaknesses"></ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let perfChartInstance = null;
+    let resaleChartInstance = null;
+
+    document.getElementById('digitalTwinForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // UI transitions
+        document.getElementById('input-section').classList.add('d-none');
+        document.getElementById('loading-spinner').classList.remove('d-none');
+        document.getElementById('dashboard-section').classList.add('d-none');
+        
+        // Collect data
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+        
+        fetch('/api/digital-twin/simulate/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(res => {
+            if (res.status === 'success') {
+                setTimeout(() => {
+                    populateDashboard(data, res.data);
+                    document.getElementById('loading-spinner').classList.add('d-none');
+                    document.getElementById('dashboard-section').classList.remove('d-none');
+                }, 800); // Artificial delay for "simulation" effect
+            } else {
+                alert('Error simulating Digital Twin: ' + res.message);
+                document.getElementById('loading-spinner').classList.add('d-none');
+                document.getElementById('input-section').classList.remove('d-none');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('A network error occurred.');
+            document.getElementById('loading-spinner').classList.add('d-none');
+            document.getElementById('input-section').classList.remove('d-none');
+        });
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function populateDashboard(inputData, twinData) {
+        // Header
+        document.getElementById('dash-title').innerText = `${inputData.brand} ${inputData.model} (${inputData.year_of_release})`;
+        document.getElementById('dash-score').innerText = `${twinData.health.score}/100`;
+        
+        // Battery
+        document.getElementById('batt-curr').innerText = `${twinData.battery.current_health}%`;
+        document.getElementById('batt-3yr').innerText = `${twinData.battery.after_3_yr}%`;
+        document.getElementById('batt-replace').innerText = twinData.battery.replacement_year;
+        
+        // Compatibility Grid
+        const grid = document.getElementById('compat-grid');
+        grid.innerHTML = '';
+        for (const [sw, rank] of Object.entries(twinData.compatibility)) {
+            let badgeClass = rank === 'Excellent' ? 'badge-excellent' : 
+                             rank === 'Good' ? 'badge-good' : 
+                             rank === 'Average' ? 'badge-average' : 'badge-poor';
+            grid.innerHTML += `
+                <div class="col-6">
+                    <div class="p-2 border border-secondary rounded h-100 d-flex flex-column justify-content-between bg-dark">
+                        <span class="small text-light mb-1">${sw}</span>
+                        <span class="badge ${badgeClass}">${rank}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Gaming
+        const gTable = document.getElementById('gaming-table');
+        gTable.innerHTML = `
+            <tr>
+                <td class="text-light">Current</td>
+                <td class="text-info">${twinData.gaming.current.low}</td>
+                <td class="text-success">${twinData.gaming.current.med}</td>
+                <td class="text-warning">${twinData.gaming.current.high}</td>
+                <td class="text-danger">${twinData.gaming.current.ultra}</td>
+            </tr>
+            <tr>
+                <td class="text-light">In 2 Yrs</td>
+                <td class="text-info">${twinData.gaming.after_2_years.low}</td>
+                <td class="text-success">${twinData.gaming.after_2_years.med}</td>
+                <td class="text-warning">${twinData.gaming.after_2_years.high}</td>
+                <td class="text-danger">${twinData.gaming.after_2_years.ultra}</td>
+            </tr>
+            <tr>
+                <td class="text-light">In 5 Yrs</td>
+                <td class="text-info">${twinData.gaming.after_5_years.low}</td>
+                <td class="text-success">${twinData.gaming.after_5_years.med}</td>
+                <td class="text-warning">${twinData.gaming.after_5_years.high}</td>
+                <td class="text-danger">${twinData.gaming.after_5_years.ultra}</td>
+            </tr>
+        `;
+
+        // Lifespan
+        const lsList = document.getElementById('lifespan-list');
+        lsList.innerHTML = '';
+        for (const [task, yrs] of Object.entries(twinData.lifespan)) {
+            let color = yrs > 5 ? 'text-success' : yrs > 2 ? 'text-warning' : 'text-danger';
+            lsList.innerHTML += `
+                <li class="list-group-item bg-transparent text-light d-flex justify-content-between align-items-center px-0">
+                    ${task}
+                    <span class="fw-bold ${color}">${yrs} yrs</span>
+                </li>
+            `;
+        }
+
+        // Upgrades
+        document.getElementById('upg-bottleneck').innerText = twinData.upgrade.component;
+        document.getElementById('upg-rec').innerText = twinData.upgrade.recommendation;
+        document.getElementById('upg-imp').innerText = twinData.upgrade.improvement;
+        document.getElementById('upg-cost').innerText = twinData.upgrade.cost;
+
+        // Carbon
+        document.getElementById('carb-eff').innerText = twinData.carbon.efficiency_rating;
+        document.getElementById('carb-power').innerText = twinData.carbon.power_consumption;
+        document.getElementById('carb-co2').innerText = twinData.carbon.carbon_footprint;
+        document.getElementById('carb-tips').innerText = twinData.carbon.tips;
+        
+        let effColor = twinData.carbon.efficiency_rating === 'A' ? '#28a745' : 
+                       twinData.carbon.efficiency_rating === 'B' ? '#ffc107' : '#dc3545';
+        document.getElementById('carb-eff').style.color = effColor;
+
+        // Advice
+        document.getElementById('adv-decision').innerText = twinData.advice.decision;
+        document.getElementById('adv-reason').innerText = twinData.advice.reason;
+        
+        let sList = document.getElementById('health-strengths');
+        sList.innerHTML = '';
+        twinData.health.strengths.forEach(s => sList.innerHTML += `<li>${s}</li>`);
+        
+        let wList = document.getElementById('health-weaknesses');
+        wList.innerHTML = '';
+        twinData.health.weaknesses.forEach(w => wList.innerHTML += `<li>${w}</li>`);
+
+        // Charts
+        renderCharts(twinData.performance, twinData.resale);
+    }
+
+    function renderCharts(perf, resale) {
+        Chart.defaults.color = '#a0a0a0';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        
+        const perfCtx = document.getElementById('perfChart').getContext('2d');
+        if(perfChartInstance) perfChartInstance.destroy();
+        
+        let perfGradient = perfCtx.createLinearGradient(0, 0, 0, 300);
+        perfGradient.addColorStop(0, 'rgba(0, 191, 255, 0.5)');
+        perfGradient.addColorStop(1, 'rgba(0, 191, 255, 0.0)');
+
+        perfChartInstance = new Chart(perfCtx, {
+            type: 'line',
+            data: {
+                labels: perf.labels,
+                datasets: [{
+                    label: 'Performance Score',
+                    data: perf.data,
+                    borderColor: '#00BFFF',
+                    backgroundColor: perfGradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        const resaleCtx = document.getElementById('resaleChart').getContext('2d');
+        if(resaleChartInstance) resaleChartInstance.destroy();
+
+        let resaleGradient = resaleCtx.createLinearGradient(0, 0, 0, 300);
+        resaleGradient.addColorStop(0, 'rgba(138, 43, 226, 0.5)');
+        resaleGradient.addColorStop(1, 'rgba(138, 43, 226, 0.0)');
+
+        resaleChartInstance = new Chart(resaleCtx, {
+            type: 'line',
+            data: {
+                labels: resale.labels,
+                datasets: [{
+                    label: 'Resale Value (%)',
+                    data: resale.data,
+                    borderColor: '#8A2BE2',
+                    backgroundColor: resaleGradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+</script>
+{% endblock %}

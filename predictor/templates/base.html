@@ -76,5 +76,13 @@
     <script src="/static/js/script.js"></script>
     
     {% block extra_js %}{% endblock %}
+    <!-- Digital Twin Floating Action Button -->
+    <a href="/digital-twin/" class="rounded-circle shadow-lg d-flex align-items-center justify-content-center" 
+       style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; z-index: 1050; background-color: #009688; border: none; text-decoration: none; transition: transform 0.2s;"
+       onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'"
+       title="Open Digital Twin AI">
+        <i class="bi bi-cpu fs-3 text-white"></i>
+    </a>
+
 </body>
 </html>
